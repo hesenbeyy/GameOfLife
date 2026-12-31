@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out SDL 2.30.12
+        uses: actions/checkout@v4
+        with:
+          repository: libsdl-org/SDL
+          ref: 8236e01a9f758d15927624925c6043f84d8a261f
+          path: ci/SDL
+      - name: Create CI build project
+        shell: bash
+        run: |
+          cat > ci/CMakeLists.txt <<'CMAKE'
+          cmake_minimum_required(VERSION 3.16)
+          project(GameOfLife LANGUAGES C CXX)
+          add_subdirectory(SDL EXCLUDE_FROM_ALL)
+          add_executable(GameOfLife "../Conway's Game of Life/main.c" "../Conway's Game of Life/funcs.c")
+          target_compile_definitions(GameOfLife PRIVATE SDL_MAIN_HANDLED)
+          target_link_libraries(GameOfLife PRIVATE SDL2::SDL2)
+          CMAKE
+      - name: Configure
+        run: cmake -S ci -B build -DCMAKE_BUILD_TYPE=Release -DSDL_TEST=OFF -DSDL_STATIC=OFF
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
