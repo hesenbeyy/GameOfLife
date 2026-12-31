@@ -1,5 +1,7 @@
 # Conway's Game of Life (SDL2)
 
+[![CI](https://github.com/hesenbeyy/GameOfLife/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/hesenbeyy/GameOfLife/actions/workflows/ci.yml)
+
 A classic implementation of John Conway's Game of Life written in **C** using the **SDL2** library. This project simulates cellular automata where cells live, die, or multiply based on a set of mathematical rules.
 
 ## 🚀 Quick Start (Release)
